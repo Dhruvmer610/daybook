@@ -1,0 +1,50 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <h1>Tasks</h1>
+  <a class="btn btn-accent" href="/tasks/new">New task</a>
+</div>
+
+<div class="pills" role="tablist" aria-label="Task view">
+  <% [['today','Today'],['tomorrow','Tomorrow'],['upcoming','Upcoming'],['overdue','Overdue'],['done','Completed'],['all','All']].forEach(v => { %>
+    <a href="/tasks?view=<%= v[0] %>" class="<%= filters.view === v[0] ? 'on' : '' %>"><%= v[1] %></a>
+  <% }) %>
+</div>
+
+<form class="filters" method="get" action="/tasks">
+  <input type="hidden" name="view" value="<%= filters.view %>">
+  <input type="search" name="q" value="<%= filters.q %>" placeholder="Search tasks" aria-label="Search tasks">
+  <select name="status" aria-label="Status" data-autosubmit>
+    <option value="">Any status</option>
+    <% STATUSES.forEach(s => { %><option value="<%= s.value %>" <%= filters.status === s.value ? 'selected' : '' %>><%= s.label %></option><% }) %>
+  </select>
+  <select name="priority" aria-label="Priority" data-autosubmit>
+    <option value="">Any priority</option>
+    <% PRIORITIES.forEach(p => { %><option value="<%= p.value %>" <%= filters.priority === p.value ? 'selected' : '' %>><%= p.label %></option><% }) %>
+  </select>
+  <select name="project" aria-label="Project" data-autosubmit>
+    <option value="">Any project</option>
+    <% projects.forEach(p => { %><option value="<%= p %>" <%= filters.project === p ? 'selected' : '' %>><%= p %></option><% }) %>
+  </select>
+  <select name="category" aria-label="Category" data-autosubmit>
+    <option value="">Any category</option>
+    <% categories.forEach(c => { %><option value="<%= c %>" <%= filters.category === c ? 'selected' : '' %>><%= c %></option><% }) %>
+  </select>
+  <button class="btn" type="submit">Apply</button>
+  <% if (filters.q || filters.status || filters.priority || filters.category || filters.project) { %><a class="btn btn-ghost" href="/tasks?view=<%= filters.view %>">Clear</a><% } %>
+</form>
+
+<p class="muted"><%= count %> task<%= count === 1 ? '' : 's' %></p>
+
+<% if (groups.length) { %>
+  <% groups.forEach(g => { %>
+    <section class="day-group">
+      <h2 class="day-title"><%= relLabel(g.date) %> <span class="muted"><%= fmtLong(g.date) %></span></h2>
+      <ul class="tasks tasks-wide"><% g.tasks.forEach(task => { %><%- include('partials/task-card', { task }) %><% }) %></ul>
+    </section>
+  <% }) %>
+<% } else { %>
+  <div class="empty"><p>No tasks match this view.</p><p><a href="/tasks/new">Add a task</a></p></div>
+<% } %>
+
+<%- include('partials/footer') %>

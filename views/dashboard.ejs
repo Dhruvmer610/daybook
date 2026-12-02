@@ -1,0 +1,107 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <div>
+    <p class="muted"><%= fmtLong(today) %></p>
+    <h1><%= greeting %>, <%= settings.name %></h1>
+    <p class="hero-sub">
+      <% if (stats.total === 0) { %>Nothing planned for today yet.
+      <% } else if (stats.completed === stats.total) { %>All <%= stats.total %> tasks done. Time to send your update.
+      <% } else { %><%= stats.total - stats.completed %> of <%= stats.total %> tasks still open today.<% } %>
+    </p>
+    <div class="row">
+      <a class="btn btn-accent" href="/reports">Send today’s update</a>
+      <a class="btn" href="/planner?start=<%= tomorrow %>">Plan tomorrow</a>
+    </div>
+  </div>
+  <div class="ring" style="--p: <%= stats.percent %>" role="img" aria-label="<%= stats.percent %> percent of today's tasks done">
+    <div><strong><%= stats.percent %>%</strong><span><%= stats.completed %> of <%= stats.total %> done</span></div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><strong><%= stats.pending %></strong><span>Pending</span></div>
+  <div class="stat"><strong><%= stats.inProgress %></strong><span>In progress</span></div>
+  <div class="stat"><strong><%= stats.blocked %></strong><span>Blocked</span></div>
+  <div class="stat"><strong><%= stats.completed %></strong><span>Completed</span></div>
+  <div class="stat"><strong><%= tomorrowCount %></strong><span>Planned for tomorrow</span></div>
+</div>
+
+<form class="quick" action="/tasks" method="post">
+  <input type="hidden" name="returnTo" value="/">
+  <label class="sr" for="q-project">Project</label>
+  <input id="q-project" type="text" name="project" list="project-list" class="q-project" placeholder="Client – Site" maxlength="120" autocomplete="off">
+  <label class="sr" for="q-module">Module</label>
+  <select id="q-module" name="module" autocomplete="off">
+    <% MODULES.forEach(m => { %><option value="<%= m %>"><%= m %></option><% }) %>
+  </select>
+  <label class="sr" for="q-title">Task title</label>
+  <input id="q-title" type="text" name="title" placeholder="Add a task for today or tomorrow" maxlength="200" required>
+  <label class="sr" for="q-date">Day</label>
+  <select id="q-date" name="date">
+    <option value="<%= today %>">Today</option>
+    <option value="<%= tomorrow %>">Tomorrow</option>
+  </select>
+  <label class="sr" for="q-prio">Priority</label>
+  <select id="q-prio" name="priority">
+    <% PRIORITIES.forEach(p => { %><option value="<%= p.value %>" <%= p.value === 'medium' ? 'selected' : '' %>><%= p.label %></option><% }) %>
+  </select>
+  <button class="btn btn-accent" type="submit">Add task</button>
+</form>
+
+<div class="cols">
+  <section>
+    <div class="section-head"><h2>Today</h2><a href="/tasks?view=today">Open list</a></div>
+    <% if (todayTasks.length) { %>
+      <ul class="tasks"><% todayTasks.forEach(task => { %><%- include('partials/task-card', { task }) %><% }) %></ul>
+    <% } else { %>
+      <div class="empty"><p>No tasks for today.</p><p class="muted">Add one above, or pull work in from the planner.</p></div>
+    <% } %>
+  </section>
+
+  <aside class="col-side">
+    <% if (overdue.length) { %>
+    <section class="panel panel-warn">
+      <div class="section-head"><h2>Overdue (<%= overdue.length %>)</h2></div>
+      <ul class="tasks tasks-compact"><% overdue.forEach(task => { %><%- include('partials/task-card', { task, showDate: true }) %><% }) %></ul>
+      <form action="/tasks/bulk/carry" method="post" class="panel-foot">
+        <input type="hidden" name="returnTo" value="/">
+        <input type="hidden" name="from" value="overdue">
+        <input type="hidden" name="to" value="<%= today %>">
+        <button class="btn btn-block" type="submit">Move all to today</button>
+      </form>
+    </section>
+    <% } %>
+
+    <section class="panel">
+      <div class="section-head"><h2>Next 7 days</h2><a href="/planner">Planner</a></div>
+      <% if (upcomingGroups.length) { %>
+        <ul class="agenda">
+          <% upcomingGroups.forEach(g => { %>
+            <li>
+              <a href="/planner?start=<%= g.date %>"><strong><%= relLabel(g.date) %></strong><span class="muted"><%= g.tasks.length %> task<%= g.tasks.length === 1 ? '' : 's' %></span></a>
+              <div class="muted small"><%= g.tasks.slice(0, 3).map(t => t.title).join(', ') %><%= g.tasks.length > 3 ? '…' : '' %></div>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %><p class="muted">Nothing scheduled ahead.</p><% } %>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><h2>Last 7 days</h2></div>
+      <div class="week">
+        <% week.forEach(w => { %>
+          <div class="week-day" title="<%= fmtShort(w.date) %>: <%= w.done %> of <%= w.total %> done">
+            <div class="week-bar" style="height: <%= Math.round((w.total / weekMax) * 100) %>%">
+              <div class="week-fill" style="height: <%= w.total ? Math.round((w.done / w.total) * 100) : 0 %>%"></div>
+            </div>
+            <span><%= fmtShort(w.date).slice(0, 3) %></span>
+          </div>
+        <% }) %>
+      </div>
+      <p class="muted small">Bar height is tasks planned. Filled part is tasks completed.</p>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/footer') %>

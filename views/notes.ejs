@@ -1,0 +1,71 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <div>
+    <h1>Notes</h1>
+    <p class="muted">Meeting times and reminders. They are not tasks. They appear in your WhatsApp message under NOTE.</p>
+  </div>
+</div>
+
+<div class="filters">
+  <a class="btn" href="/notes?date=<%= prev %>">Previous day</a>
+  <form method="get" action="/notes" class="row row-tight">
+    <label class="sr" for="n-day">Day</label>
+    <input id="n-day" type="date" name="date" value="<%= date %>" data-autosubmit>
+  </form>
+  <a class="btn" href="/notes?date=<%= next %>">Next day</a>
+  <a class="btn btn-ghost" href="/notes?date=<%= today %>">Today</a>
+  <a class="btn btn-ghost" href="/notes?date=<%= tomorrow %>">Tomorrow</a>
+</div>
+
+<div class="notes-layout">
+  <section>
+    <div class="section-head"><h2><%= relLabel(date) %> <span class="muted"><%= fmtLong(date) %></span></h2></div>
+
+    <form class="note-add" method="post" action="/notes">
+      <input type="hidden" name="date" value="<%= date %>">
+      <label class="sr" for="n-text">New note</label>
+      <input id="n-text" type="text" name="text" maxlength="500" required placeholder="e.g. Team meeting at 4:00 PM" autocomplete="off">
+      <button class="btn btn-accent" type="submit">Add note</button>
+    </form>
+
+    <% if (dayNotes.length) { %>
+      <ul class="notes">
+        <% dayNotes.forEach(n => { %>
+          <li class="note-row">
+            <form class="note-edit" method="post" action="/notes/<%= n._id %>">
+              <input type="hidden" name="returnDate" value="<%= date %>">
+              <label class="sr" for="nt-<%= n._id %>">Note text</label>
+              <input id="nt-<%= n._id %>" type="text" name="text" value="<%= n.text %>" maxlength="500" required>
+              <label class="sr" for="nd-<%= n._id %>">Day</label>
+              <input id="nd-<%= n._id %>" type="date" name="date" value="<%= n.date %>" class="date-mini">
+              <button class="btn btn-small" type="submit">Save</button>
+            </form>
+            <form method="post" action="/notes/<%= n._id %>/delete" data-confirm="Delete this note?">
+              <input type="hidden" name="returnDate" value="<%= date %>">
+              <button class="btn btn-small btn-danger" type="submit">Delete</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <div class="empty"><p>No notes for this day.</p><p class="muted">Add a meeting time or reminder above.</p></div>
+    <% } %>
+  </section>
+
+  <aside class="panel">
+    <div class="section-head"><h2>Next 14 days</h2></div>
+    <% if (groups.length) { %>
+      <ul class="agenda">
+        <% groups.forEach(g => { %>
+          <li>
+            <a href="/notes?date=<%= g.date %>"><strong><%= relLabel(g.date) %></strong><span class="muted"><%= g.notes.length %> note<%= g.notes.length === 1 ? '' : 's' %></span></a>
+            <div class="muted small"><%= g.notes.map(n => n.text).join(' · ') %></div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %><p class="muted">No notes coming up.</p><% } %>
+  </aside>
+</div>
+
+<%- include('partials/footer') %>

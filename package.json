@@ -1,0 +1,17 @@
+{
+  "name": "daybook-task-manager",
+  "version": "1.0.0",
+  "description": "Daily task manager with planner, team reports and WhatsApp updates (Node.js, Express, EJS, MongoDB)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "mongoose": "^8.5.1"
+  }
+}

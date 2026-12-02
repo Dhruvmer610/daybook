@@ -1,0 +1,111 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <h1><%= mode === 'edit' ? 'Edit task' : 'New task' %></h1>
+</div>
+
+<% if (error) { %><div class="flash flash-err" role="alert"><%= error %></div><% } %>
+
+<form class="form card" method="post" action="<%= mode === 'edit' ? '/tasks/' + task._id : '/tasks' %>">
+  <input type="hidden" name="returnTo" value="<%= returnTo %>">
+  <input type="hidden" name="fullForm" value="1">
+
+  <div class="form-cols">
+  <div class="form-col">
+  <h2 class="form-h">Work details</h2>
+
+  <div class="grid-2">
+    <div class="field">
+      <label for="client">Client name</label>
+      <input id="client" name="client" type="text" list="client-list" value="<%= task.client || '' %>" maxlength="80" autocomplete="off" placeholder="e.g. Abante">
+    </div>
+    <div class="field">
+      <label for="site">Site name</label>
+      <input id="site" name="site" type="text" list="site-list" value="<%= task.site || '' %>" maxlength="80" autocomplete="off" placeholder="e.g. OKR">
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label for="module">Module</label>
+      <select id="module" name="module">
+        <% MODULES.forEach(m => { %><option value="<%= m %>" <%= (task.module || 'Work Permit') === m ? 'selected' : '' %>><%= m %></option><% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="pointType">Type of point <span class="muted">(optional)</span></label>
+      <input id="pointType" name="pointType" type="text" list="point-list" value="<%= task.pointType || '' %>" maxlength="60" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="title">Type of work</label>
+    <input id="title" name="title" type="text" value="<%= task.title %>" maxlength="200" required autofocus placeholder="e.g. Implement the same flow as the rest site in OKR too.">
+    <p class="muted small">This line becomes the bullet in your message. Same client, site and module are grouped together, e.g. Abante – OKR (Work Permit).</p>
+  </div>
+
+  <div class="field">
+    <label for="description">Details <span class="muted">(optional)</span></label>
+    <textarea id="description" name="description" rows="3" maxlength="2000"><%= task.description %></textarea>
+  </div>
+
+  </div>
+
+  <div class="form-col">
+  <h2 class="form-h">Schedule and status</h2>
+
+  <div class="grid-2">
+    <div class="field">
+      <label for="date">Day</label>
+      <input id="date" name="date" type="date" value="<%= task.date %>" required>
+      <div class="row row-tight">
+        <button type="button" class="btn btn-small" data-setdate="<%= today %>">Today</button>
+        <button type="button" class="btn btn-small" data-setdate="<%= tomorrow %>">Tomorrow</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <% STATUSES.forEach(s => { %><option value="<%= s.value %>" <%= task.status === s.value ? 'selected' : '' %>><%= s.label %></option><% }) %>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <span class="label">Priority</span>
+      <div class="seg">
+        <% PRIORITIES.forEach(p => { %>
+          <label><input type="radio" name="priority" value="<%= p.value %>" <%= task.priority === p.value ? 'checked' : '' %>><span><%= p.label %></span></label>
+        <% }) %>
+      </div>
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <input id="category" name="category" type="text" list="cats" value="<%= task.category %>" maxlength="40">
+      <datalist id="cats"><% categories.forEach(c => { %><option value="<%= c %>"><% }) %></datalist>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="notes">Progress update <span class="muted">(shown in your team message)</span></label>
+    <textarea id="notes" name="notes" rows="2" maxlength="1000" placeholder="e.g. API done, waiting on review"><%= task.notes %></textarea>
+  </div>
+
+  </div>
+  </div>
+
+  <div class="row">
+    <button class="btn btn-accent" type="submit"><%= mode === 'edit' ? 'Save task' : 'Add task' %></button>
+    <a class="btn btn-ghost" href="<%= returnTo %>"><%= mode === 'edit' ? 'Cancel' : 'Back to tasks' %></a>
+  </div>
+</form>
+
+<% if (mode === 'edit') { %>
+  <form class="form-danger" method="post" action="/tasks/<%= task._id %>/delete" data-confirm="Delete this task? This cannot be undone.">
+    <input type="hidden" name="returnTo" value="<%= returnTo %>">
+    <button class="btn btn-danger" type="submit">Delete task</button>
+  </form>
+<% } %>
+
+<%- include('partials/footer') %>

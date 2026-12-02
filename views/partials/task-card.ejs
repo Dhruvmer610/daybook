@@ -1,0 +1,51 @@
+<%
+  const isDone = task.status === 'completed';
+  const overdue = !isDone && task.date < today;
+  const id = String(task._id);
+%>
+<li class="task prio-<%= task.priority %> st-<%= task.status %>">
+  <form class="tick" action="/tasks/<%= id %>/status" method="post">
+    <input type="hidden" name="returnTo" value="<%= returnTo %>">
+    <input type="hidden" name="status" value="<%= isDone ? 'pending' : 'completed' %>">
+    <button type="submit" class="tick-btn" title="<%= isDone ? 'Mark as pending' : 'Mark as completed' %>" aria-label="<%= isDone ? 'Mark as pending' : 'Mark as completed' %>"><span></span></button>
+  </form>
+
+  <div class="task-main">
+    <% if (projectLabel(task)) { %><div class="task-project"><%= projectLabel(task) %></div><% } %>
+    <div class="task-title"><%= task.title %></div>
+    <% if (task.description) { %><p class="task-desc"><%= task.description %></p><% } %>
+    <% if (task.notes) { %><p class="task-note"><strong>Update:</strong> <%= task.notes %></p><% } %>
+
+    <div class="task-meta">
+      <% if (locals.showDate) { %><span class="chip <%= overdue ? 'chip-danger' : '' %>"><%= relLabel(task.date) %><%= overdue ? ' · overdue' : '' %></span><% } %>
+      <span class="chip chip-<%= task.priority %>"><%= task.priority %></span>
+      <% if (task.pointType) { %><span class="chip"><%= task.pointType %></span><% } %>
+      <span class="chip"><%= task.category %></span>
+      <% if (task.carriedOver > 0) { %><span class="chip">moved <%= task.carriedOver %>×</span><% } %>
+      <form class="inline" action="/tasks/<%= id %>/status" method="post">
+        <input type="hidden" name="returnTo" value="<%= returnTo %>">
+        <select name="status" class="status-select st-<%= task.status %>" data-autosubmit aria-label="Status">
+          <% STATUSES.forEach(s => { %><option value="<%= s.value %>" <%= s.value === task.status ? 'selected' : '' %>><%= s.label %></option><% }) %>
+        </select>
+      </form>
+    </div>
+  </div>
+
+  <div class="task-actions">
+    <a href="/tasks/<%= id %>/edit?returnTo=<%= encodeURIComponent(returnTo) %>">Edit</a>
+    <% if (!isDone && task.date <= today) { %>
+      <form class="inline" action="/tasks/<%= id %>/carry" method="post">
+        <input type="hidden" name="returnTo" value="<%= returnTo %>">
+        <button type="submit" class="link">Do tomorrow</button>
+      </form>
+    <% } %>
+    <form class="inline" action="/tasks/<%= id %>/reschedule" method="post">
+      <input type="hidden" name="returnTo" value="<%= returnTo %>">
+      <input type="date" name="date" value="<%= task.date %>" class="date-mini" data-autosubmit title="Move to another day" aria-label="Move to another day">
+    </form>
+    <form class="inline" action="/tasks/<%= id %>/delete" method="post" data-confirm="Delete “<%= task.title.replace(/"/g, '') %>”? This cannot be undone.">
+      <input type="hidden" name="returnTo" value="<%= returnTo %>">
+      <button type="submit" class="link danger">Delete</button>
+    </form>
+  </div>
+</li>

@@ -1,0 +1,73 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <h1>Reports and messages</h1>
+</div>
+
+<form class="filters" method="get" action="/reports">
+  <label class="sr" for="r-date">Report day</label>
+  <input id="r-date" type="date" name="date" value="<%= date %>">
+  <label class="sr" for="r-note">Extra note</label>
+  <input id="r-note" type="text" name="note" value="<%= note %>" maxlength="1000" placeholder="Extra note for the team (blockers, highlights)" class="grow">
+  <button class="btn" type="submit">Update messages</button>
+</form>
+
+<div class="stats">
+  <div class="stat"><strong><%= stats.completed %></strong><span>Completed</span></div>
+  <div class="stat"><strong><%= stats.inProgress %></strong><span>In progress</span></div>
+  <div class="stat"><strong><%= stats.pending %></strong><span>Pending</span></div>
+  <div class="stat"><strong><%= stats.blocked %></strong><span>Blocked</span></div>
+  <div class="stat"><strong><%= stats.percent %>%</strong><span>Done on <%= fmtShort(date) %></span></div>
+</div>
+
+<p class="muted small">
+  Notes included: <%= noteCount %> for <%= fmtShort(date) %>, <%= nextNoteCount %> for <%= fmtShort(nextDate) %>.
+  <a href="/notes?date=<%= date %>">Manage notes</a>
+</p>
+
+<% if (unfinished > 0) { %>
+<div class="callout">
+  <p><strong><%= unfinished %> unfinished task<%= unfinished === 1 ? '' : 's' %></strong> from <%= fmtShort(date) %> <%= unfinished === 1 ? 'is' : 'are' %> not in tomorrow’s plan (<%= fmtShort(nextDate) %>).</p>
+  <form action="/tasks/bulk/carry" method="post">
+    <input type="hidden" name="returnTo" value="<%= returnTo %>">
+    <input type="hidden" name="from" value="<%= date %>">
+    <input type="hidden" name="to" value="<%= nextDate %>">
+    <button class="btn" type="submit">Carry them to <%= fmtShort(nextDate) %></button>
+  </form>
+</div>
+<% } %>
+
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="summary" class="on">Day summary</button>
+  <button type="button" role="tab" data-tab="tomorrow">Tomorrow’s plan</button>
+  <button type="button" role="tab" data-tab="eod">End of day (both)</button>
+  <button type="button" role="tab" data-tab="today">Today’s plan</button>
+</div>
+
+<%
+  const panels = [
+    { key: 'summary', label: 'Completed and pending tasks for ' + fmtShort(date) },
+    { key: 'tomorrow', label: 'What you plan to work on ' + fmtShort(nextDate) + ' (' + nextCount + ' open task' + (nextCount === 1 ? '' : 's') + ')' },
+    { key: 'eod', label: 'Today’s update and tomorrow’s plan in one message' },
+    { key: 'today', label: 'Morning message with your plan for ' + fmtShort(date) }
+  ];
+%>
+<% panels.forEach((p, i) => { %>
+  <section class="panel-msg" data-panel="<%= p.key %>" <%= i ? 'hidden' : '' %>>
+    <p class="muted"><%= p.label %>. Edit the text before sending if needed.</p>
+    <label class="sr" for="msg-<%= p.key %>">Message text</label>
+    <textarea id="msg-<%= p.key %>" class="msg" rows="16" spellcheck="true"><%= messages[p.key] %></textarea>
+    <div class="row">
+      <button type="button" class="btn" data-copy="msg-<%= p.key %>">Copy message</button>
+      <a class="btn btn-accent" target="_blank" rel="noopener" data-wa="msg-<%= p.key %>" data-phone="<%= phone %>"
+         href="https://wa.me/<%= phone %>?text=<%= encodeURIComponent(messages[p.key]) %>">Open in WhatsApp</a>
+      <span class="muted small" data-copied hidden>Copied</span>
+    </div>
+  </section>
+<% }) %>
+
+<p class="muted small">
+  WhatsApp opens with the text filled in. <%= phone ? 'It goes to the number saved in Settings.' : 'Pick the contact or group yourself, or save a number in Settings to open that chat directly.' %>
+</p>
+
+<%- include('partials/footer') %>

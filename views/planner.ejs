@@ -1,0 +1,59 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <h1>Planner</h1>
+  <div class="row">
+    <a class="btn" href="/planner?start=<%= prev %>">Previous week</a>
+    <a class="btn" href="/planner?start=<%= tomorrow %>">From tomorrow</a>
+    <a class="btn" href="/planner?start=<%= next %>">Next week</a>
+  </div>
+</div>
+<p class="muted"><%= fmtLong(start) %> to <%= fmtLong(end) %><% if (later) { %> · <%= later %> more task<%= later === 1 ? '' : 's' %> after this week<% } %></p>
+
+<% if (overdue.length) { %>
+<section class="panel panel-warn">
+  <div class="section-head"><h2>Overdue (<%= overdue.length %>)</h2></div>
+  <ul class="tasks tasks-compact"><% overdue.forEach(task => { %><%- include('partials/task-card', { task, showDate: true }) %><% }) %></ul>
+  <form action="/tasks/bulk/carry" method="post" class="panel-foot row">
+    <input type="hidden" name="returnTo" value="<%= returnTo %>">
+    <input type="hidden" name="from" value="overdue">
+    <label class="sr" for="bulk-to">Move overdue tasks to</label>
+    <input id="bulk-to" type="date" name="to" value="<%= tomorrow %>">
+    <button class="btn" type="submit">Move all overdue</button>
+  </form>
+</section>
+<% } %>
+
+<div class="board">
+  <% days.forEach(d => { %>
+    <section class="board-day <%= d.date === today ? 'is-today' : '' %>">
+      <header>
+        <h2><%= relLabel(d.date) %></h2>
+        <span class="muted small"><%= fmtLong(d.date) %></span>
+        <span class="load"><%= d.tasks.length %> task<%= d.tasks.length === 1 ? '' : 's' %><%= d.high ? ' · ' + d.high + ' high' : '' %></span>
+      </header>
+
+      <% if (d.tasks.length) { %>
+        <ul class="tasks tasks-compact"><% d.tasks.forEach(task => { %><%- include('partials/task-card', { task }) %><% }) %></ul>
+      <% } else { %><p class="muted small empty-day">Free day</p><% } %>
+
+      <form class="add-day" action="/tasks" method="post">
+        <input type="hidden" name="returnTo" value="<%= returnTo %>">
+        <input type="hidden" name="date" value="<%= d.date %>">
+        <label class="sr" for="p-<%= d.date %>">Client – Site</label>
+        <input id="p-<%= d.date %>" type="text" name="project" list="project-list" placeholder="Client – Site (example: Abante – OKR)" maxlength="120" autocomplete="off">
+        <label class="sr" for="t-<%= d.date %>">Type of work</label>
+        <input id="t-<%= d.date %>" type="text" name="title" placeholder="Type of work" maxlength="200" required>
+        <div class="add-day-row">
+          <label class="sr" for="m-<%= d.date %>">Module</label>
+          <select id="m-<%= d.date %>" name="module"><% MODULES.forEach(m => { %><option value="<%= m %>"><%= m %></option><% }) %></select>
+          <label class="sr" for="pr-<%= d.date %>">Priority</label>
+          <select id="pr-<%= d.date %>" name="priority"><% PRIORITIES.forEach(p => { %><option value="<%= p.value %>" <%= p.value === 'medium' ? 'selected' : '' %>><%= p.label %></option><% }) %></select>
+          <button class="btn btn-accent" type="submit">Add</button>
+        </div>
+      </form>
+    </section>
+  <% }) %>
+</div>
+
+<%- include('partials/footer') %>
